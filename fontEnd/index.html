@@ -431,7 +431,7 @@
           <div style="font-size:12px; font-weight:900; line-height:1.5;">
             • คลังคำถามสารเสพติด <b>50 ข้อแบบสุ่ม</b> • เวลา <b>8 นาที</b><br/>
             • แข่งทำคะแนนให้ครบ <b>10 แต้มก่อน</b><br/>
-            • ไฟฟ้าเริ่มที่ <b>0</b> (ไม่มีติดลบ) • ตอบถูก <b>+1 แต้ม &amp; ⚡ +1</b> • ผิดไม่ลดไฟฟ้า
+            • ไฟฟ้าเริ่มที่ <b>0</b> (ไม่มีติดลบ) • ตอบถูก <b>+1 แต้ม &amp; ⚡ +1</b> • ผิด <b>-1 แต้ม</b> (ต่ำสุด 0) และไม่ติดลบไฟฟ้า
           </div>
 
           <input class="lobby-input" id="playerNameInput" placeholder="ชื่อผู้เล่น" value="BOY" maxlength="14" />
@@ -781,6 +781,7 @@
               state.p2.volt += 1;
               playTone(520, 0.06, "sine", 0.03);
             } else {
+              state.p2.score = Math.max(0, state.p2.score - 1);
               state.p2.volt = Math.max(0, state.p2.volt);
               playTone(220, 0.07, "sawtooth", 0.03);
             }
@@ -829,13 +830,14 @@
           playTone(784, 0.14, "triangle", 0.07);
           speakVolt("ขึ้นไป");
         } else {
+          state.p1.score = Math.max(0, state.p1.score - 1);
           state.p1.volt = Math.max(0, state.p1.volt);
           buttons[idx].className = "px-btn btn-crimson opt-btn";
           if (typeof item.c === "number" && buttons[item.c]) {
             buttons[item.c].className = "px-btn btn-lime opt-btn";
           }
           el.feedbackBox.className = "feedback-box frame-paper show bad";
-          el.feedbackBox.textContent = `ผิด! (ไฟฟ้าไม่ติดลบ) — ${item.why}`;
+          el.feedbackBox.textContent = `ผิด! -1 แต้ม (ไฟฟ้าไม่ติดลบ) — ${item.why}`;
           playTone(185, 0.18, "sawtooth", 0.07);
           speakVolt("ลงมา");
         }
@@ -933,7 +935,7 @@
             el.lobbyStatus.textContent = `เข้าสู่ห้อง ${c} แล้ว`;
             startMatch("online", opp, m.deck || null);
           } else if (m.type === "answer_result") {
-            if (typeof m.score === "number") state.p1.score = m.score;
+            if (typeof m.score === "number") state.p1.score = Math.max(0, m.score);
             if (typeof m.volt === "number") state.p1.volt = Math.max(0, m.volt);
             speakVolt(m.correct ? "ขึ้นไป" : "ลงมา");
             updateHud();
@@ -946,7 +948,7 @@
             el.resultDetail.textContent = `คะแนน ${state.p1.name}: ${state.p1.score} (⚡${state.p1.volt})  |  ${state.p2.name}: ${state.p2.score} (⚡${state.p2.volt})`;
             el.endOverlay.classList.remove("hidden");
           } else if (m.type === "quiz_state" || m.type === "opponent_state") {
-            if (typeof m.score === "number") state.p2.score = m.score;
+            if (typeof m.score === "number") state.p2.score = Math.max(0, m.score);
             if (typeof m.volt === "number") state.p2.volt = Math.max(0, m.volt);
             updateHud();
             checkWin();
