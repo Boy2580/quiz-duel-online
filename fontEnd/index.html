@@ -198,14 +198,30 @@
       overflow: hidden;
       position: relative;
     }
+    .volt-meter::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: rgba(255, 250, 240, 0.75);
+      transform: translateX(-1px);
+      pointer-events: none;
+    }
     .volt-fill {
-      height: 100%;
-      width: 50%;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 0%;
       background: linear-gradient(90deg, var(--volt-2), var(--volt-1));
-      transition: width 0.2s ease-out;
+      transition: left 0.2s ease-out, width 0.2s ease-out;
     }
     .volt-fill.low {
-      background: linear-gradient(90deg, var(--crimson-2), var(--gold-1));
+      left: auto;
+      right: 50%;
+      background: linear-gradient(270deg, var(--crimson-2), var(--gold-1));
     }
 
     .vs-badge {
@@ -672,12 +688,27 @@
         const v2 = state.p2.volt;
         el.p1VoltText.textContent = String(v1);
         el.p2VoltText.textContent = String(v2);
-        const pct1 = Math.max(0, Math.min(100, ((v1 + VOLT_SCALE) / (VOLT_SCALE * 2)) * 100));
-        const pct2 = Math.max(0, Math.min(100, ((v2 + VOLT_SCALE) / (VOLT_SCALE * 2)) * 100));
-        el.p1VoltBar.style.width = `${pct1}%`;
-        el.p2VoltBar.style.width = `${pct2}%`;
-        el.p1VoltBar.classList.toggle("low", v1 < 0);
-        el.p2VoltBar.classList.toggle("low", v2 < 0);
+        function applyVoltBar(barEl, v) {
+          const clamped = Math.max(-VOLT_SCALE, Math.min(VOLT_SCALE, v));
+          const halfPct = (Math.abs(clamped) / VOLT_SCALE) * 50;
+          const isNeg = clamped < 0;
+          barEl.classList.toggle("low", isNeg);
+          if (clamped === 0) {
+            barEl.style.left = "50%";
+            barEl.style.right = "auto";
+            barEl.style.width = "0%";
+          } else if (isNeg) {
+            barEl.style.left = "auto";
+            barEl.style.right = "50%";
+            barEl.style.width = `${halfPct}%`;
+          } else {
+            barEl.style.left = "50%";
+            barEl.style.right = "auto";
+            barEl.style.width = `${halfPct}%`;
+          }
+        }
+        applyVoltBar(el.p1VoltBar, v1);
+        applyVoltBar(el.p2VoltBar, v2);
 
         const sec = Math.max(0, state.timeLeft);
         const mm = String(Math.floor(sec / 60)).padStart(2, "0");
