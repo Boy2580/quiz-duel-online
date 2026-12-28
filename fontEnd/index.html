@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CLEARVIEW: QUIZ DUEL — Online Drug Awareness Battle</title>
+  <style>
+    :root {
+      --ink: #211413;
+      --wood-1: #5a312b;
+      --wood-2: #8c4d3b;
+      --wood-3: #d89563;
+      --paper-1: #f8e5c8;
+      --paper-2: #e7c39d;
+      --paper-3: #c79a76;
+      --slate-1: #8c98c2;
+      --slate-2: #52597d;
+      --slate-3: #2e324b;
+      --gold-1: #ffe48f;
+      --gold-2: #f4b23f;
+      --gold-3: #b36b19;
+      --mint-1: #b8f2e6;
+      --mint-2: #4cc9c0;
+      --mint-3: #227c87;
+      --lime-1: #c5f07d;
+      --lime-2: #6eb848;
+      --lime-3: #3e7529;
+      --crimson-1: #ff8c73;
+      --crimson-2: #d64538;
+      --crimson-3: #851e1b;
+      --volt-1: #fff380;
+      --volt-2: #38d9ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 25%, #3d2c35 0%, #171014 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Courier New", Courier, monospace;
+      color: var(--ink);
+      overflow: hidden;
+    }
+
+    .cabinet {
+      position: relative;
+      width: min(100vw, calc(100vh * 9 / 16));
+      height: min(100vh, calc(100vw * 16 / 9));
+      background: var(--paper-2);
+      border: 4px solid var(--ink);
+      box-shadow:
+        inset 0 0 0 4px var(--wood-3),
+        inset 0 0 0 8px var(--wood-1),
+        0 18px 0 #0d0809,
+        0 28px 50px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .frame-wood {
+      background: linear-gradient(180deg, var(--wood-3) 0%, var(--wood-2) 100%);
+      border: 4px solid var(--ink);
+      box-shadow:
+        inset 4px 4px 0 var(--paper-1),
+        inset -4px -4px 0 var(--wood-1),
+        0 6px 0 var(--ink);
+    }
+
+    .frame-paper {
+      background: linear-gradient(180deg, var(--paper-1) 0%, var(--paper-2) 100%);
+      border: 3px solid var(--ink);
+      box-shadow:
+        inset 3px 3px 0 #fff7e8,
+        inset -3px -3px 0 var(--paper-3),
+        0 4px 0 var(--ink);
+    }
+
+    .frame-slate {
+      background: linear-gradient(180deg, var(--slate-1) 0%, var(--slate-2) 100%);
+      border: 4px solid var(--ink);
+      box-shadow:
+        inset 4px 4px 0 #c6d1f5,
+        inset -4px -4px 0 var(--slate-3),
+        0 5px 0 var(--ink);
+    }
+
+    .ribbon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 20px;
+      background: linear-gradient(180deg, var(--gold-1) 0%, var(--gold-2) 55%, var(--gold-3) 100%);
+      color: #fff9eb;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 1.5px;
+      border: 3px solid var(--ink);
+      box-shadow: inset 0 2px 0 #fffdf5, 0 4px 0 var(--ink);
+      clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0 50%);
+      text-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .px-btn {
+      cursor: pointer;
+      border: 3px solid var(--ink);
+      font-family: inherit;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #fffaf0;
+      text-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.06s steps(2), filter 0.1s;
+    }
+    .px-btn:hover:not(:disabled) { filter: brightness(1.06); }
+    .px-btn:active:not(:disabled) { transform: translateY(3px); filter: brightness(1.12); }
+    .px-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-lime { background: linear-gradient(180deg, var(--lime-1) 0%, var(--lime-2) 60%, var(--lime-3) 100%); box-shadow: inset 0 3px 0 #ebffd0, 0 4px 0 var(--ink); }
+    .btn-gold { background: linear-gradient(180deg, var(--gold-1) 0%, var(--gold-2) 60%, var(--gold-3) 100%); box-shadow: inset 0 3px 0 #fff6cf, 0 4px 0 var(--ink); }
+    .btn-crimson { background: linear-gradient(180deg, var(--crimson-1) 0%, var(--crimson-2) 60%, var(--crimson-3) 100%); box-shadow: inset 0 3px 0 #ffd1c7, 0 4px 0 var(--ink); }
+    .btn-slate { background: linear-gradient(180deg, var(--slate-1) 0%, var(--slate-2) 60%, var(--slate-3) 100%); box-shadow: inset 0 3px 0 #d5defc, 0 4px 0 var(--ink); }
+
+    /* Top Arena HUD */
+    .hud {
+      padding: 8px 10px;
+      background: linear-gradient(180deg, var(--wood-2) 0%, var(--wood-1) 100%);
+      border-bottom: 4px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 10;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hud-title {
+      color: #ffe48f;
+      font-weight: 900;
+      font-size: 13px;
+      text-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .hud-actions { display: flex; gap: 5px; }
+    .icon-btn { width: 32px; height: 32px; display: grid; place-items: center; font-size: 13px; padding: 0; }
+
+    .duel-board {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .fighter-box {
+      background: var(--paper-1);
+      border: 3px solid var(--ink);
+      box-shadow: inset 2px 2px 0 #fff8ea, 0 3px 0 var(--ink);
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .fighter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .score-pill {
+      background: var(--slate-3);
+      color: #ffe48f;
+      padding: 1px 6px;
+      border: 2px solid var(--ink);
+      font-size: 11px;
+    }
+
+    .volt-meter {
+      height: 14px;
+      background: #1d2233;
+      border: 2px solid var(--ink);
+      overflow: hidden;
+      position: relative;
+    }
+    .volt-fill {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, var(--volt-2), var(--volt-1));
+      transition: width 0.2s ease-out;
+    }
+    .volt-fill.low {
+      background: linear-gradient(90deg, var(--crimson-2), var(--gold-1));
+    }
+
+    .vs-badge {
+      align-self: center;
+      background: var(--gold-2);
+      color: #fffaf0;
+      border: 3px solid var(--ink);
+      padding: 4px 7px;
+      font-weight: 900;
+      font-size: 12px;
+      text-shadow: 2px 2px 0 var(--ink);
+    }
+
+    /* Main Quiz Arena */
+    .arena {
+      flex: 1;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 228, 143, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(76, 201, 192, 0.22), transparent 45%),
+        linear-gradient(180deg, #f6e3c6 0%, #e4be97 100%);
+      position: relative;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .chip {
+      background: #fffaf0;
+      border: 2px solid var(--ink);
+      padding: 2px 7px;
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .q-card {
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.5;
+      min-height: 86px;
+      display: flex;
+      align-items: center;
+    }
+
+    .opts-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 11px 12px;
+      font-size: 12px;
+      line-height: 1.35;
+      border-radius: 0;
+    }
+
+    .feedback-box {
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.4;
+      display: none;
+    }
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: #dcfce7; border-color: #166534; color: #14532d; }
+    .feedback-box.bad { background: #fee2e2; border-color: #991b1b; color: #7f1d1d; }
+
+    /* Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(23, 14, 16, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .overlay.hidden { display: none; }
+
+    .modal {
+      width: 100%;
+      max-width: 376px;
+      padding: 16px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: -28px;
+    }
+
+    .lobby-input {
+      width: 100%;
+      padding: 8px 9px;
+      border: 3px solid var(--ink);
+      background: #fffaf0;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .status-text {
+      font-size: 12px;
+      font-weight: 900;
+      color: #5a312b;
+      line-height: 1.45;
+    }
+
+    .result-big {
+      font-size: 28px;
+      font-weight: 900;
+      text-align: center;
+      color: #fffaf0;
+      text-shadow: 3px 3px 0 var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <div class="cabinet">
+    <div class="hud">
+      <div class="hud-top">
+        <div class="hud-title">⚡ DRUG QUIZ DUEL (GOAL 10)</div>
+        <div class="hud-actions">
+          <button class="px-btn btn-lime icon-btn" id="btnOpenLobbyHud" title="Online Lobby">⚔</button>
+          <button class="px-btn btn-slate icon-btn" id="btnToggleSound" title="Sound">♪</button>
+          <button class="px-btn btn-crimson icon-btn" id="btnQuitToMenu" title="Menu">⏻</button>
+        </div>
+      </div>
+
+      <div class="duel-board">
+        <div class="fighter-box">
+          <div class="fighter-head">
+            <span id="p1Name">YOU</span>
+            <span class="score-pill" id="p1Score">0/10</span>
+          </div>
+          <div class="volt-meter"><div class="volt-fill" id="p1VoltBar"></div></div>
+          <div class="fighter-head"><span>⚡ ไฟฟ้า</span><span id="p1VoltText">10</span></div>
+        </div>
+
+        <div class="vs-badge">VS</div>
+
+        <div class="fighter-box">
+          <div class="fighter-head">
+            <span id="p2Name">RIVAL</span>
+            <span class="score-pill" id="p2Score">0/10</span>
+          </div>
+          <div class="volt-meter"><div class="volt-fill" id="p2VoltBar"></div></div>
+          <div class="fighter-head"><span>⚡ ไฟฟ้า</span><span id="p2VoltText">10</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arena">
+      <div class="meta-row">
+        <span class="chip" id="qCounter">ข้อ 1 / 50</span>
+        <span class="chip" id="modeBadge">OFFLINE BOT</span>
+        <span class="chip" id="roomBadge">ROOM: -</span>
+      </div>
+
+      <div class="q-card frame-paper" id="qText">พร้อมแข่งตอบคำถามสารเสพติด 50 ข้อสุ่มหรือยัง?</div>
+
+      <div class="feedback-box frame-paper" id="feedbackBox"></div>
+
+      <div class="opts-grid" id="optsGrid"></div>
+    </div>
+
+    <!-- Start / Lobby Overlay -->
+    <div class="overlay" id="lobbyOverlay">
+      <div class="modal frame-wood">
+        <div class="modal-top">
+          <div class="ribbon">QUIZ DUEL</div>
+        </div>
+
+        <div class="frame-paper" style="padding:10px; display:grid; gap:8px;">
+          <div style="font-size:12px; font-weight:900; line-height:1.5;">
+            • คลังคำถามสารเสพติด <b>50 ข้อแบบสุ่ม</b><br/>
+            • แข่งทำคะแนนให้ครบ <b>10 แต้มก่อน</b><br/>
+            • ตอบถูก <b>+1 แต้ม</b> • ตอบผิด <b>ลด ⚡ ไฟฟ้า -1</b>
+          </div>
+
+          <input class="lobby-input" id="playerNameInput" placeholder="ชื่อผู้เล่น" value="BOY" maxlength="14" />
+
+          <div style="display:flex; gap:6px;">
+            <button class="px-btn btn-lime" id="btnSoloBot" style="flex:1; padding:9px; font-size:12px;">แข่งกับบอท (ออฟไลน์)</button>
+            <button class="px-btn btn-gold" id="btnCreateRoom" style="flex:1; padding:9px; font-size:12px;">สร้างห้องออนไลน์</button>
+          </div>
+
+          <div style="display:flex; gap:6px;">
+            <input class="lobby-input" id="roomCodeInput" type="text" maxlength="10" placeholder="รหัสห้อง เช่น EE7698" style="text-transform:uppercase;" />
+            <button class="px-btn btn-slate" id="btnJoinRoom" style="padding:9px 12px; white-space:nowrap;">เข้าห้อง</button>
+          </div>
+
+          <div id="waitingBox" class="frame-slate" style="display:none; padding:10px; text-align:center; gap:6px;">
+            <div style="font-size:11px; color:#fffaf0; font-weight:900;">รหัสห้องออนไลน์</div>
+            <div id="waitingCode" style="font-size:24px; color:#ffe48f; font-weight:900; letter-spacing:3px;">------</div>
+            <div id="waitingInfo" style="font-size:11px; color:#fffaf0; font-weight:900;">รอผู้เล่นคนที่ 2...</div>
+            <div style="display:flex; gap:6px; justify-content:center;">
+              <button class="px-btn btn-gold" id="btnCopyCode" style="padding:6px 10px; font-size:11px; white-space:nowrap;">คัดลอกรหัส</button>
+              <button class="px-btn btn-crimson" id="btnLeaveRoom" style="padding:6px 10px; font-size:11px; white-space:nowrap;">ยกเลิกห้อง</button>
+            </div>
+          </div>
+
+          <div class="status-text" id="lobbyStatus">สถานะ: พร้อมเริ่มแข่ง</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- End Overlay -->
+    <div class="overlay hidden" id="endOverlay">
+      <div class="modal frame-wood">
+        <div class="modal-top">
+          <div class="ribbon">MATCH RESULT</div>
+        </div>
+        <div class="frame-paper" style="padding:14px; display:grid; gap:10px; text-align:center;">
+          <div class="result-big" id="resultTitle">YOU WIN!</div>
+          <div id="resultDetail" style="font-size:13px; font-weight:900; line-height:1.5;"></div>
+          <button class="px-btn btn-lime" id="btnPlayAgain" style="padding:10px; font-size:14px;">แข่งใหม่อีกครั้ง</button>
+          <button class="px-btn btn-slate" id="btnBackLobby" style="padding:8px; font-size:12px;">กลับหน้าห้อง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const WS_URL = "wss://clearview-skyline.onrender.com";
+      const TARGET_SCORE = 10;
+      const MAX_VOLT = 10;
+
+      // คลังคำถามสารเสพติด 50 ข้อ
+      const DRUG_QUESTIONS_50 = [
+        { q: "สารเสพติดประเภทใดที่ออกฤทธิ์กดประสาทส่วนกลางโดยตรง?", a: ["เฮโรอีน", "ยาบ้า", "กัญชาสังเคราะห์แบบกระตุ้น", "คาเฟอีนเข้มข้น"], c: 0, why: "เฮโรอีนเป็นฝิ่นสังเคราะห์ที่กดระบบประสาทส่วนกลาง ทำให้หายใจช้าลงและเสี่ยงเสียชีวิต" },
+        { q: "สารเสพติดใดจัดเป็นกลุ่มกระตุ้นประสาท?", a: ["ยาบ้า (แอมเฟตามีน)", "มอร์ฟีน", "ฝิ่นดิบ", "ไดอะซีแพม"], c: 0, why: "ยาบ้ากระตุ้นระบบประสาทส่วนกลาง ทำให้นอนไม่หลับ ใจสั่น และระแวงรุนแรง" },
+        { q: "อาการถอนยา (Withdrawal) เกิดขึ้นเมื่อใด?", a: ["เมื่อหยุดใช้สารเสพติดที่ร่างกายเคยชิน", "ทันทีหลังดื่มน้ำเปล่า", "หลังออกกำลังกายเบา ๆ", "เมื่อนอนครบ 8 ชั่วโมง"], c: 0, why: "เมื่อร่างกายปรับตัวรับสารเสพติดแล้ว หากหยุดกะทันหันจะเกิดอาการถอนยา" },
+        { q: "นิโคตินในบุหรี่ไฟฟ้ามีผลต่อสมองวัยรุ่นอย่างไร?", a: ["รบกวนการพัฒนาสมองและเพิ่มความเสี่ยงเสพติด", "ทำให้ความจำถาวรดีขึ้น", "ลดความเสี่ยงโรคหัวใจ", "ไม่มีผลต่อระบบประสาท"], c: 0, why: "สมองวัยรุ่นยังพัฒนาไม่เต็มที่ นิโคตินกระตุ้นวงจรเสพติดและกระทบสมาธิ" },
+        { q: "ข้อใดคืออันตรายของการใช้สารระเหย (ทินเนอร์/กาว)?", a: ["ทำลายเซลล์สมอง ตับ และไตอย่างถาวร", "ช่วยให้ปอดแข็งแรงขึ้น", "รักษาอาการปวดฟันได้", "เพิ่มออกซิเจนในเลือด"], c: 0, why: "สารระเหยละลายไขมันในเนื้อเยื่อประสาท ทำให้สมองฝ่อและอวัยวะภายในล้มเหลว" },
+        { q: "การใช้เข็มฉีดยาร่วมกันเสี่ยงต่อโรคใดมากที่สุด?", a: ["HIV และไวรัสตับอักเสบ B/C", "ไข้หวัดใหญ่ตามฤดูกาล", "โรคกระเพาะอาหาร", "ตาแดงจากฝุ่น"], c: 0, why: "เลือดที่ตกค้างในเข็มสามารถแพร่เชื้อ HIV และไวรัสตับอักเสบได้โดยตรง" },
+        { q: "ภาวะ 'โอเวอร์โดส' (Overdose) หมายถึงอะไร?", a: ["ได้รับสารเกินขนาดจนระบบหายใจหรือหัวใจล้มเหลว", "กินวิตามินเกิน 1 เม็ด", "ดื่มน้ำอัดลม 1 กระป๋อง", "นอนหลับนานเกินไป"], c: 0, why: "การใช้สารเกินขนาดทำให้ร่างกายรับไม่ไหวและเสียชีวิตเฉียบพลันได้" },
+        { q: "สารออกฤทธิ์หลักในกัญชาที่ทำให้เกิดอาการมึนเมาคืออะไร?", a: ["THC", "วิตามินซี", "แคลเซียม", "เมลาโทนิน"], c: 0, why: "THC เป็นสารแคนนาบินอยด์ที่ออกฤทธิ์ต่อจิตประสาท ทำให้รับรู้ผิดเพี้ยน" },
+        { q: "ยาอี / ยาเลิฟ จัดอยู่ในกลุ่มใดเป็นหลัก?", a: ["กระตุ้นและหลอนประสาท", "ยาปฏิชีวนะ", "ยาแก้แพ้", "ยาลดกรด"], c: 0, why: "ยาอีทำให้เกิดความรู้สึกเคลิ้มสุขและหลอนประสาท อุณหภูมิร่างกายสูงอันตราย" },
+        { q: "พฤติกรรมใดช่วยป้องกันการติดสารเสพติดได้ดีที่สุด?", a: ["ปฏิเสธอย่างชัดเจนและหาทางออกที่ปลอดภัย", "ทดลองเสพครั้งเดียวเพื่อดูอาการ", "เก็บตัวเงียบไม่คุยกับใคร", "พึ่งพาเพื่อนให้หายาให้"], c: 0, why: "การปฏิเสธอย่างหนักแน่นและมีทักษะจัดการความเครียดช่วยลดความเสี่ยงได้มาก" },
+        { q: "โคเคนมีผลระยะสั้นต่อหัวใจอย่างไร?", a: ["หัวใจเต้นเร็วรุนแรงและเสี่ยงหัวใจวาย", "ชะลอการเต้นของหัวใจให้สม่ำเสมอ", "ลดความดันโลหิต", "ฟื้นฟูกล้ามเนื้อหัวใจ"], c: 0, why: "โคเคนทำให้หลอดเลือดหดตัวรุนแรง เสี่ยงกล้ามเนื้อหัวใจขาดเลือดและเสียชีวิต" },
+        { q: "ยาเค (Ketamine) ทำให้เกิดอาการใดได้บ่อย?", a: ["ประสาทหลอน แยกตัวจากสิ่งรอบข้าง", "สายตาสั้นลงถาวร", "ฟันผุทันที", "ผมหงอกทั้งศีรษะ"], c: 0, why: "ยาเคมีฤทธิ์ dissociation ทำให้การรับรู้เวลาและร่างกายบิดเบือน เสี่ยงอุบัติเหตุ" },
+        { q: "อาการ 'หวาดระแวง' จากยาบ้ามักนำไปสู่สิ่งใด?", a: ["ความรุนแรงหรือทำร้ายตัวเองโดยไม่รู้ตัว", "การนอนหลับสนิท", "ความอยากอาหารเพิ่มขึ้น", "การอ่านหนังสือเร็วขึ้น"], c: 0, why: "ผู้เสพอาจเข้าใจผิดว่าคนรอบข้างจะทำร้าย จึงเกิดอาการคลุ้มคลั่งได้" },
+        { q: "ควันบุหรี่มือสามคืออะไร?", a: ["สารพิษตกค้างบนเสื้อผ้า เฟอร์นิเจอร์ และผนัง", "ควันจากท่อไอเสียรถยนต์", "ไอน้ำจากหม้อต้ม", "กลิ่นหอมจากเทียน"], c: 0, why: "สารพิษเกาะติดพื้นผิวและเข้าสู่ร่างกายได้แม้ไม่มีคนสูบอยู่ในห้องขณะนั้น" },
+        { q: "หากพบเพื่อนหมดสติหลังเสพสารเสพติดควรทำอย่างไร?", a: ["โทรสายด่วนฉุกเฉินและจัดท่านอนตะแคงกู้ชีพ", "เขย่าตัวแรง ๆ แล้วปล่อยทิ้งไว้", "กรอกน้ำหรือกาแฟให้ดื่ม", "พาไปซ่อนเพราะกลัวผิด"], c: 0, why: "การขอความช่วยเหลือทางการแพทย์ทันทีคือโอกาสเดียวในการลดการเสียชีวิต" },
+        { q: "การดื้อยา (Tolerance) หมายถึงอะไร?", a: ["ต้องเพิ่มขนาดยาเพื่อให้ได้ผลเท่าเดิม", "ร่างกายแพ้ยาจนผื่นขึ้น", "เลิกยาได้สำเร็จ", "ยาหมดอายุ"], c: 0, why: "ตัวรับในสมองตอบสนองลดลง ทำให้ผู้เสพเพิ่มโดสและเสี่ยงโอเวอร์โดส" },
+        { q: "ฝิ่นและมอร์ฟีนจัดเป็นสารเสพติดกลุ่มใด?", a: ["กดประสาท (กลุ่มฝิ่น)", "กระตุ้นประสาท", "วิตามินบำรุง", "เกลือแร่"], c: 0, why: "ฝิ่นและมอร์ฟีนออกฤทธิ์กดศูนย์หายใจในก้านสมอง" },
+        { q: "น้ำกระท่อมผสมสารอื่น (4x100) อันตรายเพราะเหตุใด?", a: ["ผสมยาแก้ไอและสารเคมีที่ทำลายตับไตและกดประสาท", "มีน้ำตาลสูงเกินไปเท่านั้น", "ทำให้วิตามินซีสลาย", "ไม่มีอันตรายหากดื่มเย็น"], c: 0, why: "การผสมหลายชนิดเสริมฤทธิ์กันจนเกิดพิษเฉียบพลันและระบบหายใจล้มเหลว" },
+        { q: "ผลกระทบทางสังคมของการติดสารเสพติดคือข้อใด?", a: ["ปัญหาครอบครัว การเรียนตก และความเสี่ยงอาชญากรรม", "ได้เลื่อนตำแหน่งเร็วขึ้น", "มีเพื่อนมากขึ้นเสมอ", "ประหยัดค่าใช้จ่าย"], c: 0, why: "การเสพติดกระทบความสัมพันธ์ หน้าที่การงาน และภาระค่าใช้จ่ายอย่างหนัก" },
+        { q: "LSD จัดเป็นสารเสพติดประเภทใด?", a: ["หลอนประสาท", "ยาปฏิชีวนะ", "ยาถ่ายพยาธิ", "ยาแก้ปวดพาราเซตามอล"], c: 0, why: "LSD เปลี่ยนแปลงการรับรู้ภาพ เสียง และความคิดอย่างรุนแรง" },
+        { q: "คำแนะนำใดถูกต้องเกี่ยวกับการใช้ยาแก้ปวดกลุ่มโอปิออยด์?", a: ["ใช้ตามแพทย์สั่งอย่างเคร่งครัดเท่านั้น", "แบ่งให้เพื่อนกินตอนปวดหัว", "เพิ่มขนาดเองเมื่อไม่หาย", "กินคู่กับแอลกอฮอล์"], c: 0, why: "ยาแก้ปวดฤทธิ์แรงเสี่ยงเสพติดและกดการหายใจหากใช้ผิดวิธี" },
+        { q: "แอลกอฮอล์ร่วมกับสารกดประสาทมีผลอย่างไร?", a: ["เสริมฤทธิ์กดประสาทจนหยุดหายใจได้", "หักล้างฤทธิ์กันจนหายเมา", "ช่วยขับสารพิษออกทางเหงื่อ", "ทำให้ตื่นตัวปลอดภัย"], c: 0, why: "การรวมกันเพิ่มความเสี่ยงโคม่าและเสียชีวิตมากกว่าใช้เดี่ยว ๆ" },
+        { q: "สัญญาณเตือนเบื้องต้นของคนเริ่มติดสารเสพติดคือข้อใด?", a: ["อารมณ์แปรปรวน แยกตัว และใช้เงินผิดปกติ", "ตื่นเช้าออกกำลังกาย", "อ่านหนังสือสอบสม่ำเสมอ", "รับประทานอาหารครบ 5 หมู่"], c: 0, why: "การเปลี่ยนแปลงพฤติกรรมและสังคมมักปรากฏชัดตั้งแต่ระยะแรก" },
+        { q: "การบำบัดผู้ติดสารเสพติดที่ดีควรมีองค์ประกอบใด?", a: ["ดูแลทั้งร่างกาย จิตใจ และครอบครัวต่อเนื่อง", "ขังไว้ในห้องมืดเพียงอย่างเดียว", "ให้กลับไปอยู่กลุ่มเดิมทันที", "ไม่ต้องพบแพทย์"], c: 0, why: "การฟื้นฟูระยะยาวต้องแก้ทั้งอาการถอน สิ่งกระตุ้น และแรงสนับสนุน" },
+        { q: "ข้อใดกล่าวถูกต้องเกี่ยวกับ 'บุหรี่ไฟฟ้า'?", a: ["มีสารเคมีก่อมะเร็งและนิโคตินสูงได้", "เป็นน้ำบริสุทธิ์ 100%", "ช่วยเลิกบุหรี่ได้ทุกคนโดยไร้ความเสี่ยง", "ไม่ทำให้เสพติด"], c: 0, why: "ละอองไอระเหยมีโลหะหนัก สารแต่งกลิ่นที่ทำลายปอด และนิโคติน" },
+        { q: "สารเสพติดส่งผลต่อระบบภูมิคุ้มกันอย่างไร?", a: ["ทำให้ภูมิคุ้มกันอ่อนแอ ติดเชื้อง่าย", "สร้างแอนติบอดีทุกชนิด", "ป้องกันไข้เลือดออก", "ทำให้เม็ดเลือดขาวแข็งแรงขึ้น"], c: 0, why: "สารพิษและภาวะขาดสารอาหารทำให้ร่างกายสู้เชื้อโรคได้น้อยลง" },
+        { q: "ยาบ้าชนิดเม็ดกับไอซ์ต่างกันอย่างไรในแง่อันตราย?", a: ["ไอซ์มีความบริสุทธิ์และฤทธิ์รุนแรงกว่ามาก", "ไอซ์เป็นน้ำแข็งบริสุทธิ์", "ยาบ้าไม่มีสารกระตุ้น", "ไอซ์ไม่ออกฤทธิ์ต่อสมอง"], c: 0, why: "เมทแอมเฟตามีนรูปแบบผลึก (ไอซ์) ออกฤทธิ์แรงและเสพติดเร็วมาก" },
+        { q: "อาการ 'ซึมเศร้าหลังหมดฤทธิ์ยา' เรียกว่าอะไร?", a: ["Crash / ภาวะตกต่ำหลังใช้สารกระตุ้น", "ภูมิแพ้อากาศ", "กรดไหลย้อน", "สายตายาว"], c: 0, why: "สารสื่อประสาทลดฮวบหลังหมดฤทธิ์ ทำให้หมดแรงและเสี่ยงคิดทำร้ายตัวเอง" },
+        { q: "ใครคือหน่วยงานให้คำปรึกษาเรื่องยาเสพติดในไทย?", a: ["สายด่วนบำบัดยาเสพติด 1165", "สายด่วนพยากรณ์อากาศ", "สายด่วนจองตั๋ว", "สายด่วนคมนาคม"], c: 0, why: "1165 เป็นช่องทางให้คำปรึกษาและประสานการบำบัดรักษา" },
+        { q: "การเสพสารเสพติดขณะขับรถส่งผลอย่างไร?", a: ["การตัดสินใจช้าลงและเสี่ยงอุบัติเหตุรุนแรง", "มองเห็นชัดขึ้นในที่มืด", "ลดระยะเบรก", "เพิ่มสมาธิในการขับขี่"], c: 0, why: "สารออกฤทธิ์ต่อจิตประสาททำให้ประเมินระยะและปฏิกิริยาผิดพลาด" },
+        { q: "หญิงตั้งครรภ์ที่เสพสารเสพติดเสี่ยงต่อทารกอย่างไร?", a: ["น้ำหนักแรกเกิดต่ำ คลอดก่อนกำหนด และถอนยาแต่เกิด", "ทารกแข็งแรงกว่าปกติ", "ไม่มีผลต่อรก", "เพิ่มไอคิวทารก"], c: 0, why: "สารเสพติดผ่านรกไปสู่ทารกโดยตรง" },
+        { q: "ความเชื่อผิด ๆ เรื่องการใช้สารเสพติดคือข้อใด?", a: ["ใช้แก้เครียดได้ถาวรและควบคุมได้เสมอ", "เป็นอันตรายต่อสุขภาพ", "ทำให้เสียทรัพย์", "เสี่ยงถูกดำเนินคดี"], c: 0, why: "ความเชื่อว่าคุมได้เองเป็นกับดักสำคัญที่นำไปสู่การเสพติด" },
+        { q: "เทคนิค 4-4-4 Breath ช่วยรับมือความอยากสารได้อย่างไร?", a: ["ช่วยชะลออารมณ์และลดความตึงเครียดชั่วคราว", "ล้างสารพิษออกจากเลือดทันที", "แทนที่ยารักษา", "ทำให้ลืมความทรงจำ"], c: 0, why: "การหายใจอย่างมีสติช่วยลดความรีบร้อนตอบสนองต่อสิ่งกระตุ้น" },
+        { q: "กัญชาทางการแพทย์ต่างจากกัญชาเสรีอย่างไร?", a: ["ควบคุมสัดส่วนสารและข้อบ่งใช้โดยแพทย์", "ไม่มีสารออกฤทธิ์ใด ๆ", "ปลูกที่ไหนก็ได้โดยไม่ต้องขออนุญาต", "ใช้สูบเพื่อความบันเทิง"], c: 0, why: "การใช้ทางการแพทย์ต้องอยู่ภายใต้การประเมินและติดตามของบุคลากรทางการแพทย์" },
+        { q: "ภาวะชักจากสารเสพติดเกิดจากกลไกใด?", a: ["การทำงานของเซลล์ประสาทแปรปรวนรุนแรง", "ขาดวิตามินดี 1 วัน", "ดื่มน้ำน้อยเกินไป", "นั่งไขว่ห้าง"], c: 0, why: "สารกระตุ้นหรือการถอนยากลุ่มกดประสาทกระตุ้นให้เกิดกระแสประสาทผิดปกติ" },
+        { q: "การรับประทานยาเกินขนาดจาก 'ยาอันตราย' จัดเป็นปัญหาใด?", a: ["การใช้ยาผิดวัตถุประสงค์และเสี่ยงเสพติด", "การเสริมสร้างกล้ามเนื้อ", "การตรวจสุขภาพประจำปี", "การฉีดวัคซีน"], c: 0, why: "การใช้ยาเกินขนาดเพื่อหวังผลทางจิตประสาทเป็นอันตรายร้ายแรง" },
+        { q: "ข้อใดคือวิธีปฏิเสธเพื่อนชวนลองสารเสพติดแบบนุ่มนวลแต่เด็ดขาด?", a: ["ไม่เอาอะ เราไม่ถนัดและไม่อยากมีปัญหา", "เดี๋ยวค่อยลองพรุ่งนี้", "ขอเก็บไว้ดูก่อน", "ไม่รู้สิ แล้วแต่"], c: 0, why: "คำตอบที่ชัดเจนและไม่เปิดช่องต่อรองช่วยลดแรงกดดันจากกลุ่ม" },
+        { q: "โรคจิตจากสารเสพติด (Substance-induced psychosis) มีอาการใด?", a: ["หูแว่ว เห็นภาพหลอน และหลงผิด", "ปวดส้นเท้า", "เล็บขบ", "จามบ่อย"], c: 0, why: "สารเสพติดกระตุ้นให้เกิดอาการทางจิตที่คล้ายโรคจิตเภทได้" },
+        { q: "ทำไมวัยรุ่นจึงเสี่ยงติดสารเสพติดง่ายกว่าผู้ใหญ่บางส่วน?", a: ["สมองส่วนควบคุมแรงกระตุ้นยังพัฒนาไม่เต็มที่", "มีปริมาณน้ำในร่างกายน้อยกว่า", "ไม่มีต่อมเหงื่อ", "นอนหลับน้อยกว่าเสมอ"], c: 0, why: "สมองส่วน prefrontal cortex ที่คุมการยับยั้งชั่งใจยังเติบโตต่อเนื่อง" },
+        { q: "สารตั้งต้นและเคมีภัณฑ์ผิดกฎหมายส่งผลต่อสิ่งแวดล้อมอย่างไร?", a: ["ปนเปื้อนแหล่งน้ำและดินจากกระบวนการผลิตเถื่อน", "ช่วยปลูกป่า", "ทำให้อากาศบริสุทธิ์", "ลดขยะพลาสติก"], c: 0, why: "การลักลอบผลิตทิ้งของเสียพิษลงธรรมชาติ" },
+        { q: "อาการ 'รูม่านตาหดเล็กรุนแรง' มักพบในสารกลุ่มใด?", a: ["กลุ่มฝิ่น / เฮโรอีน", "คาเฟอีนอ่อน ๆ", "วิตามินรวม", "น้ำเกลือ"], c: 0, why: "ฝิ่นและโอปิออยด์ทำให้เกิด pinpoint pupils ซึ่งเป็นจุดสังเกตสำคัญ" },
+        { q: "อาการ 'รูม่านตาขยาย ใจสั่น เหงื่อแตก' มักพบในกลุ่มใด?", a: ["กลุ่มกระตุ้นประสาท", "ยาแก้ท้องผูก", "ยาหยอดตาเทียม", "แคลเซียมเม็ด"], c: 0, why: "ระบบประสาทซิมพาเทติกถูกกระตุ้นอย่างหนัก" },
+        { q: "การเสพซ้ำจนเสียงาน เสียเรียน และเสียสุขภาพจัดเป็นระยะใด?", a: ["ระยะติดรุนแรง / พึ่งพาสาร", "ระยะทดลองครั้งแรก", "ระยะหายขาดแล้ว", "ระยะก่อนสัมผัส"], c: 0, why: "ชีวิตประจำวันถูกควบคุมด้วยการจัดหาและใช้สารเป็นหลัก" },
+        { q: "สิ่งใดช่วยลดโอกาสกลับไปเสพซ้ำ (Relapse) หลังบำบัด?", a: ["หลีกเลี่ยงสถานที่และกลุ่มเพื่อนเดิมที่กระตุ้น", "พกอุปกรณ์เสพติดเก็บไว้ดูต่างหน้า", "อดนอนทำงานหนัก", "หยุดกินยาตามแพทย์สั่งเอง"], c: 0, why: "การตัดสิ่งกระตุ้น (Triggers) เป็นหัวใจสำคัญของการป้องกันการกลับไปเสพซ้ำ" },
+        { q: "ผลของคาร์บอนมอนอกไซด์ในควันบุหรี่ต่อเลือดคืออะไร?", a: ["แย่งจับฮีโมโกลบิน ทำให้เนื้อเยื่อขาดออกซิเจน", "เพิ่มเม็ดเลือดแดงปกติ", "ทำให้เลือดแข็งตัวช้าลงเป็นประโยชน์", "ฆ่าเชื้อแบคทีเรียในเลือด"], c: 0, why: "คาร์บอนมอนอกไซด์ลดความสามารถในการขนส่งออกซิเจนของเลือด" },
+        { q: "การถูกหลอกให้รับฝากของโดยไม่รู้ว่าเป็นยาเสพติดควรทำอย่างไร?", a: ["ตรวจสอบให้ชัดเจนและปฏิเสธของฝากจากคนไม่คุ้นเคย", "รับฝากทันทีเพื่อช่วยเพื่อน", "เปิดกล่องทิ้งไว้กลางถนน", "นำไปขายต่อ"], c: 0, why: "การรับฝากของอาจนำไปสู่ความรับผิดทางกฎหมายอย่างรุนแรง" },
+        { q: "ข้อใดคือผลกระทบของแอมเฟตามีนต่อช่องปาก?", a: ["ปากแห้ง ฟันผุเร็ว และกัดฟันจนสึก", "ฟันขาวขึ้น", "เหงือกแข็งแรงขึ้น", "ไม่มีผลต่อฟัน"], c: 0, why: "น้ำลายลดลงร่วมกับภาวะกัดฟันทำให้ฟันผุและพังอย่างรวดเร็ว" },
+        { q: "การมี 'เป้าหมายชีวิตและกิจกรรมสร้างสรรค์' ช่วยเรื่องใด?", a: ["สร้างภูมิคุ้มกันทางใจให้ห่างไกลสารเสพติด", "ทำให้ไม่ต้องกินข้าว", "เปลี่ยนสีตา", "เพิ่มความสูงทันที"], c: 0, why: "กิจกรรมเชิงบวกช่วยเติมเต็มความหมายและลดช่องว่างความเบื่อหน่าย" },
+        { q: "หากมีคนในครอบครัวติดสารเสพติด สิ่งแรกที่ควรทำคืออะไร?", a: ["ตั้งสติ หาข้อมูลที่ถูกต้อง และปรึกษาผู้เชี่ยวชาญ", "ประจานผ่านโซเชียลทันที", "ให้เงินก้อนโตเพื่อแก้ปัญหา", "ตัดขาดโดยไม่ขอความช่วยเหลือ"], c: 0, why: "การวางแผนอย่างมีระบบและขอความช่วยเหลือจากแพทย์ช่วยให้เข้าสู่การบำบัดได้จริง" },
+        { q: "กติกาหลักของโหมดแข่งตอบคำถามออนไลน์นี้คืออะไร?", a: ["ทำคะแนนให้ครบ 10 ก่อน ตอบผิดลดไฟฟ้า -1", "ตอบผิดได้คะแนนเพิ่ม", "ไม่ต้องตอบคำถาม", "แข่งกันสะสม 100 ข้อ"], c: 0, why: "ผู้ที่ทำคะแนนถึง 10 แต้มก่อนชนะ ส่วนการตอบผิดจะลดพลังงานไฟฟ้าลง 1" }
+      ];
+
+      const state = {
+        mode: "bot", // "bot" | "online"
+        running: false,
+        answeredThisQ: false,
+        deck: [],
+        qIndex: 0,
+        p1: { name: "YOU", score: 0, volt: MAX_VOLT },
+        p2: { name: "RIVAL", score: 0, volt: MAX_VOLT },
+        soundOn: true,
+        roomCode: "",
+        role: "SOLO",
+        ws: null,
+        botTimer: null
+      };
+
+      const el = {
+        lobbyOverlay: document.getElementById("lobbyOverlay"),
+        endOverlay: document.getElementById("endOverlay"),
+        waitingBox: document.getElementById("waitingBox"),
+        waitingCode: document.getElementById("waitingCode"),
+        waitingInfo: document.getElementById("waitingInfo"),
+        lobbyStatus: document.getElementById("lobbyStatus"),
+        playerNameInput: document.getElementById("playerNameInput"),
+        roomCodeInput: document.getElementById("roomCodeInput"),
+        roomBadge: document.getElementById("roomBadge"),
+        modeBadge: document.getElementById("modeBadge"),
+        qCounter: document.getElementById("qCounter"),
+        qText: document.getElementById("qText"),
+        optsGrid: document.getElementById("optsGrid"),
+        feedbackBox: document.getElementById("feedbackBox"),
+        p1Name: document.getElementById("p1Name"),
+        p2Name: document.getElementById("p2Name"),
+        p1Score: document.getElementById("p1Score"),
+        p2Score: document.getElementById("p2Score"),
+        p1VoltBar: document.getElementById("p1VoltBar"),
+        p2VoltBar: document.getElementById("p2VoltBar"),
+        p1VoltText: document.getElementById("p1VoltText"),
+        p2VoltText: document.getElementById("p2VoltText"),
+        resultTitle: document.getElementById("resultTitle"),
+        resultDetail: document.getElementById("resultDetail")
+      };
+
+      // Audio: soothing ambient chill loop + click/correct/wrong SFX
+      let audioCtx = null;
+      let bgmInterval = null;
+      let chillIdx = 0;
+      const CHILL_NOTES = [261.63, 329.63, 392.0, 493.88, 293.66, 349.23, 440.0, 523.25];
+
+      function ensureAudio() {
+        if (!state.soundOn) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playTone(freq, dur = 0.08, type = "triangle", vol = 0.05) {
+        const ctxA = ensureAudio();
+        if (!ctxA) return;
+        try {
+          const now = ctxA.currentTime;
+          const osc = ctxA.createOscillator();
+          const gain = ctxA.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctxA.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (_) {}
+      }
+
+      function startChillBgm() {
+        if (bgmInterval) return;
+        bgmInterval = setInterval(() => {
+          if (!state.soundOn) return;
+          const ctxA = ensureAudio();
+          if (!ctxA || ctxA.state !== "running") return;
+          const note = CHILL_NOTES[chillIdx++ % CHILL_NOTES.length];
+          playTone(note, 1.1, "sine", 0.025);
+        }, 620);
+      }
+
+      document.addEventListener("pointerdown", (e) => {
+        if (e.target && e.target.closest && e.target.closest("button")) {
+          playTone(640, 0.045, "triangle", 0.04);
+        }
+        startChillBgm();
+      }, { passive: true });
+
+      function shuffleDeck() {
+        const arr = DRUG_QUESTIONS_50.map((item, idx) => ({ ...item, id: idx }));
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function sanitizeCode(val) {
+        return String(val || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+      }
+
+      function genCode() {
+        return "EE" + String(Math.floor(1000 + Math.random() * 9000));
+      }
+
+      function updateHud() {
+        el.p1Name.textContent = state.p1.name;
+        el.p2Name.textContent = state.p2.name;
+        el.p1Score.textContent = `${state.p1.score}/${TARGET_SCORE}`;
+        el.p2Score.textContent = `${state.p2.score}/${TARGET_SCORE}`;
+
+        const v1 = Math.max(0, Math.min(MAX_VOLT, state.p1.volt));
+        const v2 = Math.max(0, Math.min(MAX_VOLT, state.p2.volt));
+        el.p1VoltText.textContent = String(v1);
+        el.p2VoltText.textContent = String(v2);
+        el.p1VoltBar.style.width = `${(v1 / MAX_VOLT) * 100}%`;
+        el.p2VoltBar.style.width = `${(v2 / MAX_VOLT) * 100}%`;
+        el.p1VoltBar.classList.toggle("low", v1 <= 3);
+        el.p2VoltBar.classList.toggle("low", v2 <= 3);
+
+        el.roomBadge.textContent = `ROOM: ${state.roomCode || "-"}`;
+        el.modeBadge.textContent = state.mode === "online" ? "ONLINE VS" : "OFFLINE BOT";
+      }
+
+      function stopBot() {
+        if (state.botTimer) {
+          clearInterval(state.botTimer);
+          state.botTimer = null;
+        }
+      }
+
+      function startMatch(mode, rivalName = "RIVAL") {
+        stopBot();
+        state.mode = mode;
+        state.running = true;
+        state.answeredThisQ = false;
+        state.deck = shuffleDeck();
+        state.qIndex = 0;
+        state.p1 = { name: (el.playerNameInput.value || "BOY").trim().toUpperCase(), score: 0, volt: MAX_VOLT };
+        state.p2 = { name: rivalName, score: 0, volt: MAX_VOLT };
+
+        el.lobbyOverlay.classList.add("hidden");
+        el.endOverlay.classList.add("hidden");
+        updateHud();
+        renderQuestion();
+
+        if (mode === "bot") {
+          state.botTimer = setInterval(() => {
+            if (!state.running) return;
+            const correct = Math.random() < 0.62;
+            if (correct) {
+              state.p2.score++;
+              playTone(520, 0.06, "sine", 0.03);
+            } else {
+              state.p2.volt = Math.max(0, state.p2.volt - 1);
+              playTone(220, 0.07, "sawtooth", 0.03);
+            }
+            updateHud();
+            checkWin();
+          }, 2900);
+        }
+      }
+
+      function renderQuestion() {
+        if (state.qIndex >= state.deck.length) {
+          state.deck = shuffleDeck();
+          state.qIndex = 0;
+        }
+        const item = state.deck[state.qIndex];
+        state.answeredThisQ = false;
+        el.qCounter.textContent = `ข้อ ${state.qIndex + 1} / ${state.deck.length}`;
+        el.qText.textContent = item.q;
+        el.feedbackBox.className = "feedback-box frame-paper";
+        el.feedbackBox.textContent = "";
+        el.optsGrid.innerHTML = "";
+
+        item.a.forEach((choiceText, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "px-btn btn-slate opt-btn";
+          btn.textContent = `${["A", "B", "C", "D"][idx]}. ${choiceText}`;
+          btn.addEventListener("click", () => handleAnswer(idx));
+          el.optsGrid.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(idx) {
+        if (!state.running || state.answeredThisQ) return;
+        state.answeredThisQ = true;
+        const item = state.deck[state.qIndex];
+        const buttons = [...el.optsGrid.querySelectorAll("button")];
+        buttons.forEach(b => (b.disabled = true));
+
+        const isCorrect = idx === item.c;
+        if (isCorrect) {
+          state.p1.score++;
+          buttons[idx].className = "px-btn btn-lime opt-btn";
+          el.feedbackBox.className = "feedback-box frame-paper show ok";
+          el.feedbackBox.textContent = `ถูกต้อง! +1 คะแนน — ${item.why}`;
+          playTone(784, 0.14, "triangle", 0.07);
+        } else {
+          state.p1.volt = Math.max(0, state.p1.volt - 1);
+          buttons[idx].className = "px-btn btn-crimson opt-btn";
+          buttons[item.c].className = "px-btn btn-lime opt-btn";
+          el.feedbackBox.className = "feedback-box frame-paper show bad";
+          el.feedbackBox.textContent = `ผิด! ⚡ ไฟฟ้า -1 — ${item.why}`;
+          playTone(185, 0.18, "sawtooth", 0.07);
+        }
+
+        updateHud();
+        syncOnlineState(isCorrect);
+        if (checkWin()) return;
+
+        setTimeout(() => {
+          if (!state.running) return;
+          state.qIndex++;
+          renderQuestion();
+        }, 1250);
+      }
+
+      function checkWin() {
+        if (state.p1.score >= TARGET_SCORE || state.p2.score >= TARGET_SCORE) {
+          state.running = false;
+          stopBot();
+          const youWin = state.p1.score >= TARGET_SCORE && state.p1.score > state.p2.score;
+          el.resultTitle.textContent = youWin ? "YOU WIN!" : `${state.p2.name} WIN!`;
+          el.resultDetail.textContent =
+            `คะแนน ${state.p1.name}: ${state.p1.score} (⚡${state.p1.volt})  |  ${state.p2.name}: ${state.p2.score} (⚡${state.p2.volt})`;
+          el.endOverlay.classList.remove("hidden");
+          return true;
+        }
+        return false;
+      }
+
+      // Online WebSocket sync
+      function syncOnlineState(isCorrect) {
+        if (state.mode !== "online" || !state.ws || state.ws.readyState !== WebSocket.OPEN) return;
+        state.ws.send(JSON.stringify({
+          type: "quiz_state",
+          code: state.roomCode,
+          roomCode: state.roomCode,
+          score: state.p1.score,
+          volt: state.p1.volt,
+          correct: isCorrect
+        }));
+      }
+
+      function connectOnline(actionType, code) {
+        const name = (el.playerNameInput.value || "BOY").trim().toUpperCase();
+        const sendAction = () => {
+          if (actionType === "create") {
+            state.ws.send(JSON.stringify({ type: "create_room", code, roomCode: code }));
+          } else {
+            state.ws.send(JSON.stringify({ type: "join_room", code, roomCode: code }));
+            setTimeout(() => {
+              if (state.ws && state.ws.readyState === WebSocket.OPEN && !state.running) {
+                state.ws.send(JSON.stringify({ type: "join", code, roomCode: code }));
+              }
+            }, 600);
+          }
+        };
+
+        if (state.ws && state.ws.readyState === WebSocket.OPEN) {
+          state.ws.send(JSON.stringify({ type: "hello", name, mode: "quiz_duel" }));
+          sendAction();
+          return;
+        }
+
+        const ws = new WebSocket(WS_URL);
+        state.ws = ws;
+        ws.onopen = () => {
+          ws.send(JSON.stringify({ type: "hello", name, mode: "quiz_duel" }));
+          sendAction();
+        };
+        ws.onmessage = (ev) => {
+          let m;
+          try { m = JSON.parse(ev.data); } catch { return; }
+
+          if (m.type === "room_created") {
+            const c = sanitizeCode(m.code || m.roomCode || code) || code;
+            state.roomCode = c;
+            state.role = "HOST";
+            el.waitingCode.textContent = c;
+            el.waitingInfo.textContent = `ผู้เล่น ${name} (1/2) — รออีกฝ่ายเข้าห้อง`;
+            el.waitingBox.style.display = "grid";
+            el.lobbyStatus.textContent = `สร้างห้อง ${c} สำเร็จ`;
+            updateHud();
+          } else if (m.type === "room_joined" || m.type === "player_joined" || m.type === "matched") {
+            const c = sanitizeCode(m.code || m.roomCode || state.roomCode || code);
+            state.roomCode = c;
+            const opp = (m.opponent && m.opponent.name) || (m.player && m.player.name) || "RIVAL";
+            el.waitingInfo.textContent = `ครบ 2/2 (${name} vs ${opp}) เริ่มแข่ง!`;
+            el.lobbyStatus.textContent = `เข้าสู่ห้อง ${c} แล้ว`;
+            startMatch("online", opp);
+          } else if (m.type === "quiz_state" || m.type === "opponent_state") {
+            if (typeof m.score === "number") state.p2.score = m.score;
+            if (typeof m.volt === "number") state.p2.volt = m.volt;
+            updateHud();
+            checkWin();
+          } else if (m.type === "error" || m.type === "room_error" || m.type === "join_error") {
+            el.lobbyStatus.textContent = m.message || m.error || "ไม่พบห้องหรือเกิดข้อผิดพลาด";
+          }
+        };
+        ws.onerror = () => {
+          el.lobbyStatus.textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ลองโหมดแข่งกับบอทได้";
+        };
+      }
+
+      // Events
+      el.roomCodeInput.addEventListener("input", () => {
+        el.roomCodeInput.value = sanitizeCode(el.roomCodeInput.value);
+      });
+
+      document.getElementById("btnSoloBot").addEventListener("click", () => {
+        state.roomCode = "";
+        startMatch("bot", "QUIZ_BOT");
+      });
+
+      document.getElementById("btnCreateRoom").addEventListener("click", () => {
+        const code = sanitizeCode(el.roomCodeInput.value) || genCode();
+        el.roomCodeInput.value = code;
+        state.roomCode = code;
+        el.lobbyStatus.textContent = `กำลังสร้างห้อง ${code}...`;
+        connectOnline("create", code);
+      });
+
+      document.getElementById("btnJoinRoom").addEventListener("click", () => {
+        const code = sanitizeCode(el.roomCodeInput.value);
+        el.roomCodeInput.value = code;
+        if (!code) {
+          el.lobbyStatus.textContent = "กรอกรหัสห้องก่อน";
+          return;
+        }
+        state.roomCode = code;
+        el.lobbyStatus.textContent = `กำลังเข้าห้อง ${code}...`;
+        connectOnline("join", code);
+      });
+
+      document.getElementById("btnCopyCode").addEventListener("click", () => {
+        if (!state.roomCode) return;
+        navigator.clipboard?.writeText(state.roomCode).catch(() => {});
+        el.lobbyStatus.textContent = `คัดลอกรหัส ${state.roomCode} แล้ว`;
+      });
+
+      document.getElementById("btnLeaveRoom").addEventListener("click", () => {
+        state.roomCode = "";
+        el.waitingBox.style.display = "none";
+        el.lobbyStatus.textContent = "ยกเลิกห้องแล้ว";
+        updateHud();
+      });
+
+      document.getElementById("btnOpenLobbyHud").addEventListener("click", () => {
+        state.running = false;
+        stopBot();
+        el.lobbyOverlay.classList.remove("hidden");
+      });
+
+      document.getElementById("btnQuitToMenu").addEventListener("click", () => {
+        state.running = false;
+        stopBot();
+        el.endOverlay.classList.add("hidden");
+        el.lobbyOverlay.classList.remove("hidden");
+      });
+
+      document.getElementById("btnToggleSound").addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        el.lobbyStatus.textContent = state.soundOn ? "เปิดเสียงแล้ว" : "ปิดเสียงแล้ว";
+      });
+
+      document.getElementById("btnPlayAgain").addEventListener("click", () => {
+        startMatch(state.mode, state.p2.name);
+      });
+
+      document.getElementById("btnBackLobby").addEventListener("click", () => {
+        el.endOverlay.classList.add("hidden");
+        el.lobbyOverlay.classList.remove("hidden");
+      });
+
+      updateHud();
+    })();
+  </script>
+</body>
+</html>
