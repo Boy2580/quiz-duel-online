@@ -131,7 +131,6 @@
     .btn-crimson { background: linear-gradient(180deg, var(--crimson-1) 0%, var(--crimson-2) 60%, var(--crimson-3) 100%); box-shadow: inset 0 3px 0 #ffd1c7, 0 4px 0 var(--ink); }
     .btn-slate { background: linear-gradient(180deg, var(--slate-1) 0%, var(--slate-2) 60%, var(--slate-3) 100%); box-shadow: inset 0 3px 0 #d5defc, 0 4px 0 var(--ink); }
 
-    /* Top Arena HUD */
     .hud {
       padding: 8px 10px;
       background: linear-gradient(180deg, var(--wood-2) 0%, var(--wood-1) 100%);
@@ -220,7 +219,6 @@
       text-shadow: 2px 2px 0 var(--ink);
     }
 
-    /* Main Quiz Arena */
     .arena {
       flex: 1;
       padding: 10px;
@@ -242,6 +240,7 @@
       gap: 6px;
       font-size: 11px;
       font-weight: 900;
+      flex-wrap: wrap;
     }
 
     .chip {
@@ -285,7 +284,6 @@
     .feedback-box.ok { background: #dcfce7; border-color: #166534; color: #14532d; }
     .feedback-box.bad { background: #fee2e2; border-color: #991b1b; color: #7f1d1d; }
 
-    /* Overlays */
     .overlay {
       position: absolute;
       inset: 0;
@@ -361,7 +359,7 @@
             <span class="score-pill" id="p1Score">0/10</span>
           </div>
           <div class="volt-meter"><div class="volt-fill" id="p1VoltBar"></div></div>
-          <div class="fighter-head"><span>⚡ ไฟฟ้า</span><span id="p1VoltText">10</span></div>
+          <div class="fighter-head"><span>⚡ ไฟฟ้า</span><span id="p1VoltText">0</span></div>
         </div>
 
         <div class="vs-badge">VS</div>
@@ -372,7 +370,7 @@
             <span class="score-pill" id="p2Score">0/10</span>
           </div>
           <div class="volt-meter"><div class="volt-fill" id="p2VoltBar"></div></div>
-          <div class="fighter-head"><span>⚡ ไฟฟ้า</span><span id="p2VoltText">10</span></div>
+          <div class="fighter-head"><span>⚡ ไฟฟ้า</span><span id="p2VoltText">0</span></div>
         </div>
       </div>
     </div>
@@ -380,6 +378,7 @@
     <div class="arena">
       <div class="meta-row">
         <span class="chip" id="qCounter">ข้อ 1 / 50</span>
+        <span class="chip" id="timerBadge">⏱ 08:00</span>
         <span class="chip" id="modeBadge">OFFLINE BOT</span>
         <span class="chip" id="roomBadge">ROOM: -</span>
       </div>
@@ -391,7 +390,6 @@
       <div class="opts-grid" id="optsGrid"></div>
     </div>
 
-    <!-- Start / Lobby Overlay -->
     <div class="overlay" id="lobbyOverlay">
       <div class="modal frame-wood">
         <div class="modal-top">
@@ -400,9 +398,9 @@
 
         <div class="frame-paper" style="padding:10px; display:grid; gap:8px;">
           <div style="font-size:12px; font-weight:900; line-height:1.5;">
-            • คลังคำถามสารเสพติด <b>50 ข้อแบบสุ่ม</b><br/>
+            • คลังคำถามสารเสพติด <b>50 ข้อแบบสุ่ม</b> • เวลา <b>8 นาที</b><br/>
             • แข่งทำคะแนนให้ครบ <b>10 แต้มก่อน</b><br/>
-            • ตอบถูก <b>+1 แต้ม</b> • ตอบผิด <b>ลด ⚡ ไฟฟ้า -1</b>
+            • ไฟฟ้าเริ่มที่ <b>0</b> • ตอบถูก <b>+1 แต้ม &amp; ⚡ +1</b> • ผิด <b>⚡ -1</b>
           </div>
 
           <input class="lobby-input" id="playerNameInput" placeholder="ชื่อผู้เล่น" value="BOY" maxlength="14" />
@@ -432,7 +430,6 @@
       </div>
     </div>
 
-    <!-- End Overlay -->
     <div class="overlay hidden" id="endOverlay">
       <div class="modal frame-wood">
         <div class="modal-top">
@@ -452,9 +449,10 @@
     (() => {
       const WS_URL = "wss://quiz-duel-online.onrender.com";
       const TARGET_SCORE = 10;
-      const MAX_VOLT = 10;
+      const START_VOLT = 0;
+      const VOLT_SCALE = 10;
+      const MATCH_DURATION_SEC = 8 * 60;
 
-      // คลังคำถามสารเสพติด 50 ข้อ
       const DRUG_QUESTIONS_50 = [
         { q: "สารเสพติดประเภทใดที่ออกฤทธิ์กดประสาทส่วนกลางโดยตรง?", a: ["เฮโรอีน", "ยาบ้า", "กัญชาสังเคราะห์แบบกระตุ้น", "คาเฟอีนเข้มข้น"], c: 0, why: "เฮโรอีนเป็นฝิ่นสังเคราะห์ที่กดระบบประสาทส่วนกลาง ทำให้หายใจช้าลงและเสี่ยงเสียชีวิต" },
         { q: "สารเสพติดใดจัดเป็นกลุ่มกระตุ้นประสาท?", a: ["ยาบ้า (แอมเฟตามีน)", "มอร์ฟีน", "ฝิ่นดิบ", "ไดอะซีแพม"], c: 0, why: "ยาบ้ากระตุ้นระบบประสาทส่วนกลาง ทำให้นอนไม่หลับ ใจสั่น และระแวงรุนแรง" },
@@ -509,18 +507,20 @@
       ];
 
       const state = {
-        mode: "bot", // "bot" | "online"
+        mode: "bot",
         running: false,
         answeredThisQ: false,
         deck: [],
         qIndex: 0,
-        p1: { name: "YOU", score: 0, volt: MAX_VOLT },
-        p2: { name: "RIVAL", score: 0, volt: MAX_VOLT },
+        p1: { name: "YOU", score: 0, volt: START_VOLT },
+        p2: { name: "RIVAL", score: 0, volt: START_VOLT },
         soundOn: true,
         roomCode: "",
         role: "SOLO",
         ws: null,
-        botTimer: null
+        botTimer: null,
+        clockTimer: null,
+        timeLeft: MATCH_DURATION_SEC
       };
 
       const el = {
@@ -532,6 +532,7 @@
         lobbyStatus: document.getElementById("lobbyStatus"),
         playerNameInput: document.getElementById("playerNameInput"),
         roomCodeInput: document.getElementById("roomCodeInput"),
+        timerBadge: document.getElementById("timerBadge"),
         roomBadge: document.getElementById("roomBadge"),
         modeBadge: document.getElementById("modeBadge"),
         qCounter: document.getElementById("qCounter"),
@@ -550,11 +551,23 @@
         resultDetail: document.getElementById("resultDetail")
       };
 
-      // Audio: soothing ambient chill loop + click/correct/wrong SFX
       let audioCtx = null;
       let bgmInterval = null;
-      let chillIdx = 0;
-      const CHILL_NOTES = [261.63, 329.63, 392.0, 493.88, 293.66, 349.23, 440.0, 523.25];
+      let bgmStep = 0;
+
+      // Retro Quiz Duel Chiptune (C major / F / G arcade arpeggio + warm bass)
+      const QUIZ_MELODY = [
+        523.25, 659.25, 783.99, 659.25,
+        587.33, 783.99, 880.00, 783.99,
+        698.46, 880.00, 1046.50, 880.00,
+        783.99, 659.25, 587.33, 659.25
+      ];
+      const QUIZ_BASS = [
+        130.81, 130.81, 196.00, 130.81,
+        146.83, 146.83, 196.00, 146.83,
+        174.61, 174.61, 220.00, 174.61,
+        196.00, 196.00, 130.81, 196.00
+      ];
 
       function ensureAudio() {
         if (!state.soundOn) return null;
@@ -577,7 +590,7 @@
           osc.type = type;
           osc.frequency.setValueAtTime(freq, now);
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
           osc.connect(gain);
           gain.connect(ctxA.destination);
@@ -592,9 +605,37 @@
           if (!state.soundOn) return;
           const ctxA = ensureAudio();
           if (!ctxA || ctxA.state !== "running") return;
-          const note = CHILL_NOTES[chillIdx++ % CHILL_NOTES.length];
-          playTone(note, 1.1, "sine", 0.025);
-        }, 620);
+
+          const idx = bgmStep++;
+          const urgent = state.running && state.timeLeft <= 60;
+          const lead = QUIZ_MELODY[idx % QUIZ_MELODY.length] * (urgent ? 1.05946 : 1);
+          const bass = QUIZ_BASS[idx % QUIZ_BASS.length];
+
+          // Lead square/triangle arpeggio
+          playTone(lead, urgent ? 0.16 : 0.22, "square", urgent ? 0.022 : 0.016);
+
+          // Warm wood/paper bass pulse every 2 steps
+          if (idx % 2 === 0) {
+            playTone(bass, 0.34, "triangle", 0.036);
+          }
+
+          // Subtle arcade hi-hat tick on off-beats
+          if (idx % 2 === 1) {
+            playTone(2400, 0.035, "sine", 0.008);
+          }
+        }, 310);
+      }
+
+      function speakVolt(phrase) {
+        if (!state.soundOn || !("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(phrase);
+          u.lang = "th-TH";
+          u.rate = 1.05;
+          u.volume = 1;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
       }
 
       document.addEventListener("pointerdown", (e) => {
@@ -627,15 +668,21 @@
         el.p1Score.textContent = `${state.p1.score}/${TARGET_SCORE}`;
         el.p2Score.textContent = `${state.p2.score}/${TARGET_SCORE}`;
 
-        const v1 = Math.max(0, Math.min(MAX_VOLT, state.p1.volt));
-        const v2 = Math.max(0, Math.min(MAX_VOLT, state.p2.volt));
+        const v1 = state.p1.volt;
+        const v2 = state.p2.volt;
         el.p1VoltText.textContent = String(v1);
         el.p2VoltText.textContent = String(v2);
-        el.p1VoltBar.style.width = `${(v1 / MAX_VOLT) * 100}%`;
-        el.p2VoltBar.style.width = `${(v2 / MAX_VOLT) * 100}%`;
-        el.p1VoltBar.classList.toggle("low", v1 <= 3);
-        el.p2VoltBar.classList.toggle("low", v2 <= 3);
+        const pct1 = Math.max(0, Math.min(100, ((v1 + VOLT_SCALE) / (VOLT_SCALE * 2)) * 100));
+        const pct2 = Math.max(0, Math.min(100, ((v2 + VOLT_SCALE) / (VOLT_SCALE * 2)) * 100));
+        el.p1VoltBar.style.width = `${pct1}%`;
+        el.p2VoltBar.style.width = `${pct2}%`;
+        el.p1VoltBar.classList.toggle("low", v1 < 0);
+        el.p2VoltBar.classList.toggle("low", v2 < 0);
 
+        const sec = Math.max(0, state.timeLeft);
+        const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+        const ss = String(sec % 60).padStart(2, "0");
+        el.timerBadge.textContent = `⏱ ${mm}:${ss}`;
         el.roomBadge.textContent = `ROOM: ${state.roomCode || "-"}`;
         el.modeBadge.textContent = state.mode === "online" ? "ONLINE VS" : "OFFLINE BOT";
       }
@@ -647,20 +694,54 @@
         }
       }
 
-      function startMatch(mode, rivalName = "RIVAL") {
+      function stopClock() {
+        if (state.clockTimer) {
+          clearInterval(state.clockTimer);
+          state.clockTimer = null;
+        }
+      }
+
+      function finishByTimeout() {
+        if (!state.running) return;
+        state.running = false;
         stopBot();
+        stopClock();
+        let title = "DRAW!";
+        if (state.p1.score > state.p2.score) title = "YOU WIN! (TIME)";
+        else if (state.p2.score > state.p1.score) title = `${state.p2.name} WIN! (TIME)`;
+        else if (state.p1.volt > state.p2.volt) title = "YOU WIN! (⚡)";
+        else if (state.p2.volt > state.p1.volt) title = `${state.p2.name} WIN! (⚡)`;
+        el.resultTitle.textContent = title;
+        el.resultDetail.textContent =
+          `หมดเวลา 8 นาที! คะแนน ${state.p1.name}: ${state.p1.score} (⚡${state.p1.volt})  |  ${state.p2.name}: ${state.p2.score} (⚡${state.p2.volt})`;
+        el.endOverlay.classList.remove("hidden");
+      }
+
+      function startMatch(mode, rivalName = "RIVAL", serverDeck = null) {
+        stopBot();
+        stopClock();
         state.mode = mode;
         state.running = true;
         state.answeredThisQ = false;
-        state.deck = shuffleDeck();
+        state.timeLeft = MATCH_DURATION_SEC;
+        state.deck = Array.isArray(serverDeck) && serverDeck.length > 0 ? serverDeck : shuffleDeck();
         state.qIndex = 0;
-        state.p1 = { name: (el.playerNameInput.value || "BOY").trim().toUpperCase(), score: 0, volt: MAX_VOLT };
-        state.p2 = { name: rivalName, score: 0, volt: MAX_VOLT };
+        state.p1 = { name: (el.playerNameInput.value || "BOY").trim().toUpperCase(), score: 0, volt: START_VOLT };
+        state.p2 = { name: rivalName, score: 0, volt: START_VOLT };
 
         el.lobbyOverlay.classList.add("hidden");
         el.endOverlay.classList.add("hidden");
         updateHud();
         renderQuestion();
+
+        state.clockTimer = setInterval(() => {
+          if (!state.running) return;
+          state.timeLeft -= 1;
+          updateHud();
+          if (state.timeLeft <= 0) {
+            finishByTimeout();
+          }
+        }, 1000);
 
         if (mode === "bot") {
           state.botTimer = setInterval(() => {
@@ -668,9 +749,10 @@
             const correct = Math.random() < 0.62;
             if (correct) {
               state.p2.score++;
+              state.p2.volt += 1;
               playTone(520, 0.06, "sine", 0.03);
             } else {
-              state.p2.volt = Math.max(0, state.p2.volt - 1);
+              state.p2.volt -= 1;
               playTone(220, 0.07, "sawtooth", 0.03);
             }
             updateHud();
@@ -711,21 +793,26 @@
         const isCorrect = idx === item.c;
         if (isCorrect) {
           state.p1.score++;
+          state.p1.volt += 1;
           buttons[idx].className = "px-btn btn-lime opt-btn";
           el.feedbackBox.className = "feedback-box frame-paper show ok";
-          el.feedbackBox.textContent = `ถูกต้อง! +1 คะแนน — ${item.why}`;
+          el.feedbackBox.textContent = `ถูกต้อง! +1 คะแนน, ⚡ +1 — ${item.why}`;
           playTone(784, 0.14, "triangle", 0.07);
+          speakVolt("ขึ้นไป");
         } else {
-          state.p1.volt = Math.max(0, state.p1.volt - 1);
+          state.p1.volt -= 1;
           buttons[idx].className = "px-btn btn-crimson opt-btn";
-          buttons[item.c].className = "px-btn btn-lime opt-btn";
+          if (typeof item.c === "number" && buttons[item.c]) {
+            buttons[item.c].className = "px-btn btn-lime opt-btn";
+          }
           el.feedbackBox.className = "feedback-box frame-paper show bad";
           el.feedbackBox.textContent = `ผิด! ⚡ ไฟฟ้า -1 — ${item.why}`;
           playTone(185, 0.18, "sawtooth", 0.07);
+          speakVolt("ลงมา");
         }
 
         updateHud();
-        syncOnlineState(isCorrect);
+        syncOnlineState(isCorrect, state.qIndex, idx);
         if (checkWin()) return;
 
         setTimeout(() => {
@@ -739,6 +826,7 @@
         if (state.p1.score >= TARGET_SCORE || state.p2.score >= TARGET_SCORE) {
           state.running = false;
           stopBot();
+          stopClock();
           const youWin = state.p1.score >= TARGET_SCORE && state.p1.score > state.p2.score;
           el.resultTitle.textContent = youWin ? "YOU WIN!" : `${state.p2.name} WIN!`;
           el.resultDetail.textContent =
@@ -749,9 +837,15 @@
         return false;
       }
 
-      // Online WebSocket sync
-      function syncOnlineState(isCorrect) {
+      function syncOnlineState(isCorrect, qIndex, choice) {
         if (state.mode !== "online" || !state.ws || state.ws.readyState !== WebSocket.OPEN) return;
+        state.ws.send(JSON.stringify({
+          type: "answer",
+          code: state.roomCode,
+          roomCode: state.roomCode,
+          qIndex,
+          choice
+        }));
         state.ws.send(JSON.stringify({
           type: "quiz_state",
           code: state.roomCode,
@@ -808,7 +902,20 @@
             const opp = (m.opponent && m.opponent.name) || (m.player && m.player.name) || "RIVAL";
             el.waitingInfo.textContent = `ครบ 2/2 (${name} vs ${opp}) เริ่มแข่ง!`;
             el.lobbyStatus.textContent = `เข้าสู่ห้อง ${c} แล้ว`;
-            startMatch("online", opp);
+            startMatch("online", opp, m.deck || null);
+          } else if (m.type === "answer_result") {
+            if (typeof m.score === "number") state.p1.score = m.score;
+            if (typeof m.volt === "number") state.p1.volt = m.volt;
+            speakVolt(m.correct ? "ขึ้นไป" : "ลงมา");
+            updateHud();
+            checkWin();
+          } else if (m.type === "match_end") {
+            state.running = false;
+            stopBot();
+            stopClock();
+            el.resultTitle.textContent = m.winner === state.p1.name ? "YOU WIN!" : `${m.winner || state.p2.name} WIN!`;
+            el.resultDetail.textContent = `คะแนน ${state.p1.name}: ${state.p1.score} (⚡${state.p1.volt})  |  ${state.p2.name}: ${state.p2.score} (⚡${state.p2.volt})`;
+            el.endOverlay.classList.remove("hidden");
           } else if (m.type === "quiz_state" || m.type === "opponent_state") {
             if (typeof m.score === "number") state.p2.score = m.score;
             if (typeof m.volt === "number") state.p2.volt = m.volt;
@@ -823,7 +930,6 @@
         };
       }
 
-      // Events
       el.roomCodeInput.addEventListener("input", () => {
         el.roomCodeInput.value = sanitizeCode(el.roomCodeInput.value);
       });
@@ -869,12 +975,14 @@
       document.getElementById("btnOpenLobbyHud").addEventListener("click", () => {
         state.running = false;
         stopBot();
+        stopClock();
         el.lobbyOverlay.classList.remove("hidden");
       });
 
       document.getElementById("btnQuitToMenu").addEventListener("click", () => {
         state.running = false;
         stopBot();
+        stopClock();
         el.endOverlay.classList.add("hidden");
         el.lobbyOverlay.classList.remove("hidden");
       });
